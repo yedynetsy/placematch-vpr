@@ -7,15 +7,15 @@ from time import perf_counter
 
 import cv2
 
-from evaluate_orb import EXPERIMENTS, rank_references
 from placelens_vpr.datasets import GardensPointDataset
+from placelens_vpr.evaluation import EXPERIMENTS, rank_references
 from placelens_vpr.metrics import recall_at_k
-from placelens_vpr.orb import extract_orb, match_orb, match_orb_ratio
+from placelens_vpr.methods.orb import extract_orb, match_orb, match_orb_ratio
 from placelens_vpr.splits import DEVELOPMENT_QUERY_INDICES
 
 
 def main() -> None:
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=project_root / "data/gardens_point")
     args = parser.parse_args()

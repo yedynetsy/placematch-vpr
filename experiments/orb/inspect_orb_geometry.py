@@ -9,14 +9,14 @@ import numpy as np
 
 from inspect_orb_matches import save_previews
 from placelens_vpr.datasets import GardensPointDataset
-from placelens_vpr.orb import extract_orb, geometric_inliers, match_orb
+from placelens_vpr.methods.orb import extract_orb, geometric_inliers, match_orb
 
 
 def main() -> None:
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=project_root / "data/gardens_point")
-    parser.add_argument("--output-dir", type=Path, default=project_root / "data/previews/inspect_orb_geometry")
+    parser.add_argument("--output-dir", type=Path, default=project_root / "outputs/orb/previews/inspect_orb_geometry")
     args = parser.parse_args()
 
     dataset = GardensPointDataset(args.dataset_root)

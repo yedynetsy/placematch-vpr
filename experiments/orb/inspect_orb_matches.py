@@ -8,7 +8,7 @@ from pathlib import Path
 import cv2
 
 from placelens_vpr.datasets import GardensPointDataset
-from placelens_vpr.orb import extract_orb, match_orb, match_orb_ratio
+from placelens_vpr.methods.orb import extract_orb, match_orb, match_orb_ratio
 
 
 def save_previews(
@@ -38,10 +38,10 @@ def save_previews(
 
 
 def main() -> None:
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=project_root / "data/gardens_point")
-    parser.add_argument("--output-dir", type=Path, default=project_root / "data/previews/inspect_orb_matches")
+    parser.add_argument("--output-dir", type=Path, default=project_root / "outputs/orb/previews/inspect_orb_matches")
     args = parser.parse_args()
 
     timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")

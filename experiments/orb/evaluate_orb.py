@@ -8,8 +8,9 @@ from time import perf_counter
 import cv2
 
 from placelens_vpr.datasets import GardensPointDataset
+from placelens_vpr.evaluation import EXPERIMENTS, rank_references
 from placelens_vpr.metrics import recall_at_k
-from placelens_vpr.orb import (
+from placelens_vpr.methods.orb import (
     extract_orb,
     geometric_inliers,
     match_orb,
@@ -18,21 +19,8 @@ from placelens_vpr.orb import (
 from placelens_vpr.splits import DEVELOPMENT_QUERY_INDICES
 
 
-# Each pair is (query sequence, reference sequence).
-EXPERIMENTS = {
-    "E1": ("day_left", "day_right"),
-    "E2": ("night_right", "day_right"),
-    "E3": ("night_right", "day_left"),
-}
-
-
-def rank_references(scores: list[int]) -> list[int]:
-    """Sort by descending score and break ties with the lower reference index."""
-    return sorted(range(len(scores)), key=lambda index: (-scores[index], index))
-
-
 def main() -> None:
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset-root", type=Path, default=project_root / "data/gardens_point")
     parser.add_argument("--experiment", choices=(*EXPERIMENTS, "all"), default="E1",
