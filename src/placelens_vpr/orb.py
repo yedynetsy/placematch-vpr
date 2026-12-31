@@ -31,23 +31,36 @@ def match_orb(
     return tuple(matcher.match(query_descriptors, reference_descriptors))
 
 
+def nearest_orb_matches(
+    query_descriptors: NDArray[np.uint8],
+    reference_descriptors: NDArray[np.uint8],
+) -> tuple[tuple[cv2.DMatch, ...], ...]:
+    """Find the two closest reference descriptors for each query descriptor."""
+    if len(query_descriptors) == 0 or len(reference_descriptors) < 2:
+        return ()
+    matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
+    return matcher.knnMatch(query_descriptors, reference_descriptors, k=2)
+
+
+def filter_orb_ratio(
+    neighbors: Sequence[Sequence[cv2.DMatch]], ratio: float = 0.8,
+) -> tuple[cv2.DMatch, ...]:
+    """Keep a query's best Hamming match if it clearly beats its runner-up."""
+    if not 0 < ratio < 1:
+        raise ValueError("ratio must be between 0 and 1")
+    return tuple(
+        best for best, runner_up in neighbors
+        if best.distance < ratio * runner_up.distance
+    )
+
+
 def match_orb_ratio(
     query_descriptors: NDArray[np.uint8],
     reference_descriptors: NDArray[np.uint8],
     ratio: float = 0.8,
 ) -> tuple[cv2.DMatch, ...]:
-    """Keep a query's best Hamming match if it clearly beats its runner-up."""
-    if not 0 < ratio < 1:
-        raise ValueError("ratio must be between 0 and 1")
-    if len(query_descriptors) == 0 or len(reference_descriptors) < 2:
-        return ()
-
-    matcher = cv2.BFMatcher(cv2.NORM_HAMMING)
-    neighbors = matcher.knnMatch(query_descriptors, reference_descriptors, k=2)
-    return tuple(
-        best for best, runner_up in neighbors
-        if best.distance < ratio * runner_up.distance
-    )
+    """Find and filter Hamming matches using the ratio test."""
+    return filter_orb_ratio(nearest_orb_matches(query_descriptors, reference_descriptors), ratio)
 
 
 GeometryModel = Literal["affine", "homography"]
